@@ -1,7 +1,5 @@
 import 'package:date_picker_timeline/date_picker_widget.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:horizontalcalender/horizontalcalendar.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:my_tasks/Screens/add_task_screen.dart';
 import 'package:my_tasks/constances/colors.dart';
@@ -16,9 +14,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late String myDate ;
-  static _HomeScreenState of(BuildContext context) =>
-      context.findAncestorStateOfType<_HomeScreenState>()!;
+  // Set to today on first build, so the header shows the real date instead of
+  // the 1 January 2023 the formatter falls back to when nothing is picked yet.
+  late String myDate = DateFormat.yMMMMd().format(DateTime.now());
+
   @override
   Widget build(BuildContext context) {
 
@@ -50,23 +49,28 @@ class _HomeScreenState extends State<HomeScreen> {
         });
         ThemingApp.of(context).changeMode();
       },
-        icon: Icon(ThemingApp.of(context).isMode? Icons.nightlight_round : Icons.sunny,color: Colors.grey.withOpacity(0.5)),),
+        icon: Icon(ThemingApp.of(context).isMode? Icons.nightlight_round : Icons.sunny,color: Colors.grey.withValues(alpha: 0.5)),),
       ),
       backgroundColor: ThemingApp.of(context).isMode? Colors.white : Colors.black,
       body:
-      Column(
+      Material(
+        type: MaterialType.transparency,
+        child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
+                // Flexible so the date can shrink instead of pushing the
+                // "+ Add Task" button off the right edge of a 390dp screen.
+                Flexible(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text(DateFormat.yMMMMd().format(DateTime(2023)),
+                        child: Text(myDate,
                           style: const TextStyle(
                               fontSize: 30,
                               color: Colors.grey
@@ -81,11 +85,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       )
                     ]
                 ),
+                ),
                 MaterialButton(onPressed: ()
                 {
                  Navigator.push(context, MaterialPageRoute(builder: (context)=> const AddTask()));
                  setState(() {
-                   print(" I'm going to screen two");
+                   debugPrint(" I'm going to screen two");
                  });
                 },
                   color: myBlue,
@@ -112,7 +117,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
    ),
-    child: DatePicker(
+    // The calendar draws its day cells with InkWell, which needs a Material
+    // ancestor; the surrounding Container has none.
+    child: Material(
+      type: MaterialType.transparency,
+      child: DatePicker(
     DateTime.now(),
     width: MediaQuery.of(context).size.width*0.23,
       height: MediaQuery.of(context).size.height*0.6,
@@ -135,13 +144,13 @@ class _HomeScreenState extends State<HomeScreen> {
     onDateChange: (data){
     myDate = DateFormat.yMMMMd().format(data);
     ThemingApp.of(context).getTask(date: myDate.toString());
-    print(ThemingApp.of(context).getTask(date: myDate).toString());
-    print('success');
+    debugPrint(ThemingApp.of(context).getTask(date: myDate).toString());
+    debugPrint('success');
 
     setState(() {
-      print(myDate);
+      debugPrint(myDate);
     });
-    },),),),
+    },)),),),
 
           ThemingApp.of(context).tasksData.isEmpty?
           Expanded(
@@ -179,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           height:MediaQuery.of(context).size.width*0.30,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.grey.withOpacity(0.4),
+                            color: Colors.grey.withValues(alpha: 0.4),
                             borderRadius: BorderRadius.circular(15.0),
                             border: Border.all(
                               width: 1,
@@ -218,7 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         ],
       ),
-
+      ),
     );
   }
 }

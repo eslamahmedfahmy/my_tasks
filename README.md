@@ -50,6 +50,9 @@ What the branch changed to get there:
   so the build throws "No Material widget found". The app renders fine, as the screenshot shows, so the tests
   cover the task query the screen relies on (`getTask` for a date, and that a saved task keeps its Hive key so
   the screen can delete it) rather than the widget tree.
+- `win32` is pinned to 5.15.0 in `dependency_overrides`: the 4.1.4 that `path_provider_windows` pulls in
+  uses `UnmodifiableUint8ListView`, which this Dart SDK removed, and the Android build compiles the Dart code, so
+  the APK step failed on a Windows-only package.
 - Android was on the 2022 Gradle setup, which current Flutter refuses to build, so the APK step would have
   failed. Moved to Gradle 9.5.0 / AGP 9.3.1 / Kotlin 2.4.20 with the same applicationId and namespace.
 - MIT LICENSE, the CI workflow and a `.gitignore`.

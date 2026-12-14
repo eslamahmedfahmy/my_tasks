@@ -97,9 +97,3 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
-
-# win32 4.1.4 (pulled in by path_provider_windows) uses UnmodifiableUint8ListView,
-# which this Dart SDK removed; the Android build compiles the Dart code, so the APK
-# step failed on a Windows-only package.
-dependency_overrides:
-  win32: ^5.15.0

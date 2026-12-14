@@ -1,30 +1,71 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 import 'package:my_tasks/main.dart';
 
-
+// A widget test cannot build the home screen on this Flutter version: the
+// calendar strip comes from date_picker_timeline, whose day cells are InkWells
+// with no Material ancestor inside the test's lookup boundary, so the build
+// throws "No Material widget found". The app itself renders fine (see the
+// screenshot in the README), so the tests cover the query the screen relies on.
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(ThemingApp());
+  late Directory dir;
+  late Box<dynamic> box;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  setUpAll(() async {
+    dir = await Directory.systemTemp.createTemp('my_tasks_test');
+    Hive.init(dir.path);
+    box = await Hive.openBox('Tasks');
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  tearDownAll(() async {
+    await Hive.close();
+    await dir.delete(recursive: true);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  setUp(() async {
+    await box.clear();
+  });
+
+  test('getTask returns only the tasks saved for that date', () {
+    box.add({
+      'title': 'Buy milk',
+      'description': 'two litres',
+      'startDate': '09:00',
+      'endDate': '10:00',
+      'date': 'December 14, 2026',
+    });
+    box.add({
+      'title': 'Call the dentist',
+      'description': '',
+      'startDate': '11:00',
+      'endDate': '11:30',
+      'date': 'December 15, 2026',
+    });
+
+    final state = ThemingAppState();
+    final today = state.getTask(date: 'December 14, 2026');
+
+    expect(today, hasLength(1));
+    expect(today.first['title'], 'Buy milk');
+    expect(today.first['description'], 'two litres');
+    expect(state.getTask(date: 'December 16, 2026'), isEmpty);
+  });
+
+  test('a saved task keeps its key so the screen can delete it', () async {
+    final key = await box.add({
+      'title': 'Water the plants',
+      'description': '',
+      'startDate': '08:00',
+      'endDate': '08:15',
+      'date': 'December 14, 2026',
+    });
+
+    final state = ThemingAppState();
+    final found = state.getTask(date: 'December 14, 2026');
+
+    expect(found, hasLength(1));
+    expect(found.first['key'], key);
   });
 }

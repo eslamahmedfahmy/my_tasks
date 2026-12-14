@@ -1,7 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:my_tasks/Screens/Home_Screen.dart';
+import 'package:my_tasks/Screens/home_screen.dart';
 import 'package:my_tasks/constances/colors.dart';
 import 'package:my_tasks/main.dart';
 
@@ -9,8 +8,8 @@ import 'package:my_tasks/main.dart';
 class AddTask extends StatefulWidget {
    const AddTask({Key? key}) : super(key: key);
 
-static _AddTaskState of(BuildContext context) =>
-    context.findAncestorStateOfType<_AddTaskState>()!;
+static State<AddTask> of(BuildContext context) =>
+    context.findAncestorStateOfType<State<AddTask>>()!;
   @override
   State<AddTask> createState() => _AddTaskState();
 }
@@ -182,7 +181,8 @@ String ? repeatedValue;
                           setState(() {});
                           showTimePicker(context: context,
                               initialTime: TimeOfDay.now()).then((value) {
-                            startTime.text = value!.format(context);
+                            if (!context.mounted || value == null) return;
+                            startTime.text = value.format(context);
                           });},
                         controller: startTime,
                         decoration: InputDecoration(
@@ -228,7 +228,8 @@ String ? repeatedValue;
                           setState(() {});
                           showTimePicker(context: context,
                               initialTime: TimeOfDay.now()).then((value) {
-                            endTime.text = value!.format(context);});},
+                            if (!context.mounted || value == null) return;
+                            endTime.text = value.format(context);});},
                         controller: endTime,
                         decoration: InputDecoration(
                             suffixIcon: const Icon(Icons.watch_later_outlined, color: Colors.grey,),
@@ -453,7 +454,7 @@ String ? repeatedValue;
                              endData: endTime.text,
                              startData: startTime.text,
                              date : date.text);
-                         print(ThemingApp.of(context).tasksData.toString());
+                         debugPrint(ThemingApp.of(context).tasksData.toString());
                        },
                          color: myBlue,
                          elevation: 8,

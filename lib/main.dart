@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/adapters.dart';
-import 'package:my_tasks/Screens/Home_Screen.dart';
+import 'package:my_tasks/Screens/home_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:hive/hive.dart';
 void main()async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
@@ -13,13 +12,13 @@ void main()async {
 class ThemingApp extends StatefulWidget {
   const ThemingApp({super.key});
 
-  static _ThemingAppState of(BuildContext context) =>
-      context.findAncestorStateOfType<_ThemingAppState>()!;
+  static ThemingAppState of(BuildContext context) =>
+      context.findAncestorStateOfType<ThemingAppState>()!;
   @override
-  State<ThemingApp> createState() => _ThemingAppState();
+  State<ThemingApp> createState() => ThemingAppState();
 }
 
-class _ThemingAppState extends State<ThemingApp> {
+class ThemingAppState extends State<ThemingApp> {
   bool isMode = true;
 
 
@@ -44,7 +43,7 @@ class _ThemingAppState extends State<ThemingApp> {
       'endDate' : endData,
       'date' : date
     });
-    print('task added');
+    debugPrint('task added');
   }
 
   List<Map<String,dynamic>> getTask({required String date}) {
@@ -61,7 +60,7 @@ class _ThemingAppState extends State<ThemingApp> {
           'description': task['description'],
         };
         list.add(mapTask);
-        print(list[0]);
+        debugPrint("${list[0]}");
       }
     }
     tasksData = list;

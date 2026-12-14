@@ -56,8 +56,9 @@ What the branch changed to get there:
 
 ## Known issues
 
-- The date shown above the strip ("January 1, 2023" in the screenshot) is a placeholder: it is set when a date
-  is picked, not on first build, so the first thing a user sees is the wrong date.
+- The date header is now set to today on first build (it used to show a hard-coded "January 1, 2023" until a
+  date was picked), and it wraps to two lines on a 390dp screen rather than pushing the "+ Add Task" button off
+  the edge.
 - The add-task screen does not check that the end time is after the start time.
 
 Not verified: the Android APK beyond what CI runs, and nothing was tested on a physical device.

@@ -14,7 +14,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late String myDate ;
+  // Set to today on first build, so the header shows the real date instead of
+  // the 1 January 2023 the formatter falls back to when nothing is picked yet.
+  late String myDate = DateFormat.yMMMMd().format(DateTime.now());
+
   @override
   Widget build(BuildContext context) {
 
@@ -59,12 +62,15 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
+                // Flexible so the date can shrink instead of pushing the
+                // "+ Add Task" button off the right edge of a 390dp screen.
+                Flexible(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text(DateFormat.yMMMMd().format(DateTime(2023)),
+                        child: Text(myDate,
                           style: const TextStyle(
                               fontSize: 30,
                               color: Colors.grey
@@ -78,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),),
                       )
                     ]
+                ),
                 ),
                 MaterialButton(onPressed: ()
                 {

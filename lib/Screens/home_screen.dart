@@ -1,232 +1,131 @@
 import 'package:date_picker_timeline/date_picker_widget.dart';
-import 'package:material_ui/material_ui.dart';
+// date_picker_timeline's legacy InkWell needs the matching Material ancestor.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show Material;
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_tasks/Screens/add_task_screen.dart';
 import 'package:my_tasks/constances/colors.dart';
 import 'package:my_tasks/main.dart';
 
-
 class HomeScreen extends StatefulWidget {
- const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Set to today on first build, so the header shows the real date instead of
-  // the 1 January 2023 the formatter falls back to when nothing is picked yet.
-  late String myDate = DateFormat.yMMMMd().format(DateTime.now());
+  late DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
+  late DateTime _stripStart = _selectedDate;
+
+  Future<void> _addTask() async {
+    final savedDate = await Navigator.of(context).push<DateTime>(
+      MaterialPageRoute(builder: (_) => AddTask(initialDate: _selectedDate)),
+    );
+    if (!mounted || savedDate == null || savedDate == _selectedDate) return;
+    setState(() {
+      _selectedDate = savedDate;
+      _stripStart = savedDate;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-
-  // Widget Calender (){
-  //   final FixedExtentScrollController itemController =
-  //   FixedExtentScrollController();
-  //   return Container(
-  //   //  alignment: Alignment.topRight,
-  //       height: MediaQuery.of(context).size.height*0.7,
-  //       width: double.infinity,
-  //       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-  //       child: HorizontalCalendar(DateTime.now(),
-  //           width: MediaQuery.of(context).size.width*.25,
-  //         height: MediaQuery.of(context).size.height*0.15,
-  //           selectionColor: myBlue,
-  //           itemController: itemController,
-  //      ));
-  //   }
-
+    final app = ThemingApp.of(context);
+    final dateLabel = DateFormat.yMMMMd().format(_selectedDate);
+    final isToday = DateUtils.isSameDay(_selectedDate, DateTime.now());
     return Scaffold(
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: ThemingApp.of(context).isMode? Colors.white : Colors.black,
-      leading:
-      IconButton(
-      onPressed: (){
-        setState(() {
-
-        });
-        ThemingApp.of(context).changeMode();
-      },
-        icon: Icon(ThemingApp.of(context).isMode? Icons.nightlight_round : Icons.sunny,color: Colors.grey.withValues(alpha: 0.5)),),
+        leading: IconButton(
+          tooltip: 'Switch theme',
+          onPressed: app.changeMode,
+          icon: Icon(app.isMode ? Icons.nightlight_round : Icons.sunny),
+        ),
       ),
-      backgroundColor: ThemingApp.of(context).isMode? Colors.white : Colors.black,
-      body:
-      Material(
-        type: MaterialType.transparency,
-        child: Column(
+      body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14.0),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Flexible so the date can shrink instead of pushing the
-                // "+ Add Task" button off the right edge of a 390dp screen.
-                Flexible(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text(myDate,
-                          style: const TextStyle(
-                              fontSize: 30,
-                              color: Colors.grey
-                          ),),
-                      ),
-                       Padding(
-                        padding:const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text('Today',style: TextStyle(
-                            color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                            fontSize: 30
-                        ),),
-                      )
-                    ]
+                      Text(dateLabel,
+                          style: Theme.of(context).textTheme.titleLarge),
+                      if (isToday)
+                        Text('Today',
+                            style: Theme.of(context).textTheme.headlineSmall),
+                    ],
+                  ),
                 ),
+                FilledButton(
+                  onPressed: _addTask,
+                  style: FilledButton.styleFrom(backgroundColor: myBlue),
+                  child: const Text('+ Add Task'),
                 ),
-                MaterialButton(onPressed: ()
-                {
-                 Navigator.push(context, MaterialPageRoute(builder: (context)=> const AddTask()));
-                 setState(() {
-                   debugPrint(" I'm going to screen two");
-                 });
-                },
-                  color: myBlue,
-                  elevation: 8,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  minWidth:MediaQuery.of(context).size.width*.35,
-                  height: MediaQuery.of(context).size.height*0.06,
-                  child: const Text('+ Add Task',
-                    style: TextStyle(color: Colors.white,
-                      fontSize: 20),),
-                )
               ],
             ),
-
           ),
-    Expanded(
-    flex: 2,
-    child: Container(
-     height: MediaQuery.of(context).size.height*0.06,
-      width: double.infinity,
-   decoration: BoxDecoration(
-     color : ThemingApp.of(context).isMode? Colors.white : Colors.black,
-
-
-   ),
-    // The calendar draws its day cells with InkWell, which needs a Material
-    // ancestor; the surrounding Container has none.
-    child: Material(
-      type: MaterialType.transparency,
-      child: DatePicker(
-    DateTime.now(),
-    width: MediaQuery.of(context).size.width*0.23,
-      height: MediaQuery.of(context).size.height*0.6,
-      initialSelectedDate: DateTime.now(),
-    selectionColor: myBlue,
-    selectedTextColor: ThemingApp.of(context).isMode?  Colors.black : Colors.white ,
-    dateTextStyle: const TextStyle(
-      fontSize: 24,
-      color: Colors.grey
-    ),
-    monthTextStyle:const TextStyle(
-        color: Colors.grey,
-      fontSize: 24
-    ),
-    dayTextStyle: const TextStyle(
-        fontSize: 22,
-
-    color: Colors.grey
-    ),
-    onDateChange: (data){
-    myDate = DateFormat.yMMMMd().format(data);
-    ThemingApp.of(context).getTask(date: myDate.toString());
-    debugPrint(ThemingApp.of(context).getTask(date: myDate).toString());
-    debugPrint('success');
-
-    setState(() {
-      debugPrint(myDate);
-    });
-    },)),),),
-
-          ThemingApp.of(context).tasksData.isEmpty?
-          Expanded(
-            flex: 9,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset('assets/images/—Pngtree—blue mobile phone layout free_4404519.png',
-                  fit: BoxFit.cover,
-                  height: MediaQuery.of(context).size.height*0.25,
-                  width: MediaQuery.of(context).size.width*0.35,),
-               const Text("You don't have any tasks yet",
-               style: TextStyle(
-                 color: Colors.grey,
-                 fontSize: 19
-               ),),
-               const  Text("Add new tasks to make your day productive",
-                 style: TextStyle(
-                     color: Colors.grey,
-                   fontSize: 19
-                 ),),
-              ],
+          const SizedBox(height: 12),
+          legacy.Material(
+            color: Colors.transparent,
+            child: DatePicker(
+              _stripStart,
+              key: ValueKey(_stripStart),
+              width: 72,
+              height: 92,
+              initialSelectedDate: _selectedDate,
+              selectionColor: myBlue,
+              selectedTextColor: Colors.white,
+              onDateChange: (date) => setState(() => _selectedDate = date),
             ),
-          ) :
-  // ListView
-              Expanded(
-                flex: 8,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ListView.separated(
-                      itemBuilder: (context , index){
-                        return
-                        Container(
-                          height:MediaQuery.of(context).size.width*0.30,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.withValues(alpha: 0.4),
-                            borderRadius: BorderRadius.circular(15.0),
-                            border: Border.all(
-                              width: 1,
-                              color: Colors.black
-                            )
-                          ),
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Text(ThemingApp.of(context).tasksData[index]['title'],style: const TextStyle(
-                                color: Colors.black,
-                                  fontSize: 20
-                                ),),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Text(ThemingApp.of(context).tasksData[index]['description'],style: const TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 20
-                                ),),
-                              ),
-
-                            ],
-                          ),
-                        );
-                      },
-                      separatorBuilder: (context ,index){
-                      return  const SizedBox(
-                          height: 8,
-                        );
-                      },
-                      itemCount: ThemingApp.of(context).tasksData.length),
-                ),
-              )
-
+          ),
+          Expanded(
+            child: ValueListenableBuilder<Box<dynamic>>(
+              valueListenable: app.tasksRef.listenable(),
+              builder: (context, box, child) {
+                final tasks = app.getTask(date: dateLabel);
+                if (tasks.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          'assets/images/—Pngtree—blue mobile phone layout free_4404519.png',
+                          height: 150,
+                          fit: BoxFit.contain,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('No tasks for this date.'),
+                      ],
+                    ),
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: tasks.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final task = tasks[index];
+                    final description = task['description'] as String?;
+                    return Card(
+                      child: ListTile(
+                        title: Text(task['title'] as String? ?? ''),
+                        subtitle: description == null || description.isEmpty
+                            ? null
+                            : Text(description),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
         ],
-      ),
       ),
     );
   }

@@ -1,481 +1,142 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:my_tasks/Screens/home_screen.dart';
-import 'package:my_tasks/constances/colors.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_tasks/main.dart';
 
-
 class AddTask extends StatefulWidget {
-   const AddTask({Key? key}) : super(key: key);
+  const AddTask({super.key, required this.initialDate});
 
-static State<AddTask> of(BuildContext context) =>
-    context.findAncestorStateOfType<State<AddTask>>()!;
+  final DateTime initialDate;
+
   @override
   State<AddTask> createState() => _AddTaskState();
 }
 
 class _AddTaskState extends State<AddTask> {
-   TextEditingController title = TextEditingController();
+  final _form = GlobalKey<FormState>();
+  final _title = TextEditingController();
+  final _note = TextEditingController();
+  late DateTime _date = widget.initialDate;
+  TimeOfDay? _startTime;
+  TimeOfDay? _endTime;
+  bool _saving = false;
 
-   TextEditingController note = TextEditingController();
+  String get _dateLabel => DateFormat.yMMMMd().format(_date);
 
-   TextEditingController date = TextEditingController();
-
-   TextEditingController startTime = TextEditingController();
-
-   TextEditingController endTime = TextEditingController();
-
-String ? dropdownValue;
-String ? repeatedValue;
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(icon :const Icon(Icons.arrow_back_ios),
-        onPressed: (){
-          setState(() {
-          });
-          Navigator.push(context, MaterialPageRoute(builder: (context)=> const HomeScreen()));
-        },
-        color: myBlue, ),
-        actions: [
-          IconButton(
-          onPressed: (){
-            setState(() {
-            });
-            ThemingApp.of(context).changeMode();
-          },
-          icon: Icon(ThemingApp.of(context).isMode? Icons.nightlight_round : Icons.sunny,
-            color:  ThemingApp.of(context).isMode? Colors.black : Colors.white, ),),
-        ],
-        elevation: 0,
-        backgroundColor: ThemingApp.of(context).isMode? Colors.white : Colors.black,
-      ),
+  void dispose() {
+    _title.dispose();
+    _note.dispose();
+    super.dispose();
+  }
 
-      backgroundColor: ThemingApp.of(context).isMode? Colors.white : Colors.black,
+  Future<void> _pickDate() async {
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2023),
+      lastDate: DateTime(2090, 12, 31),
+    );
+    if (!mounted || selected == null) return;
+    setState(() => _date = selected);
+  }
 
-      body: Padding(
-        padding: const EdgeInsets.all(22.0),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text('Add Task',
-                style: TextStyle(
-                color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                fontSize: 25),),
-//title
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                child: Text('Title',style: TextStyle(
-                  color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                  fontSize: 20
-                ),),
-              ),
-              TextField(
-                controller: title,
-                decoration: InputDecoration(
-                  hintText: 'Enter Title Here',
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(
-                      width: 1,
-                      color: Colors.grey,
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(
-                      width: 1,
-                      color: Colors.grey,
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                  )
+  Future<void> _pickTime({required bool start}) async {
+    final selected = await showTimePicker(
+      context: context,
+      initialTime: (start ? _startTime : _endTime) ?? TimeOfDay.now(),
+    );
+    if (!mounted || selected == null) return;
+    setState(() {
+      if (start) {
+        _startTime = selected;
+      } else {
+        _endTime = selected;
+      }
+    });
+  }
 
-                ),
-              ),
-//note
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                child: Text('Note',style: TextStyle(
-                  color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                  fontSize: 20
-                ),),
-              ),
-              TextField(
-                controller: note,
-                decoration: InputDecoration(
-                  hintText: 'Enter Note Here',
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(
-                      width: 1,
-                      color: Colors.grey,
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(
-                      width: 1,
-                      color: Colors.grey,
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                  )
+  static int _minutes(TimeOfDay time) => time.hour * 60 + time.minute;
 
-                ),
-              ),
-//date
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                child: Text('Date',style: TextStyle(
-                  color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                  fontSize: 20
-                ),),
-              ),
-              TextField(
-                onTap: (){
-                  setState(() {});
-                  showDatePicker(context: context,
-                      initialDate: DateTime(2023),
-                      firstDate: DateTime(2023),
-                      lastDate: DateTime(2090)).then((value) {
-                        date.text = DateFormat.yMMMMd().format(value!).toString();
-                      });},
-                controller: date,
-                decoration: InputDecoration(
-                  suffixIcon: const Icon(Icons.calendar_month_outlined, color: Colors.grey,),
-                  hintText: 'Enter Date Here',
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(
-                      width: 1,
-                      color: Colors.grey,
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(
-                      width: 1,
-                      color: Colors.grey,
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                  )
-                ),
-              ),
+  Future<void> _save() async {
+    if (_saving || !_form.currentState!.validate()) return;
+    final start = _startTime;
+    final end = _endTime;
+    final messenger = ScaffoldMessenger.of(context);
+    if (start != null && end != null && _minutes(end) <= _minutes(start)) {
+      messenger.showSnackBar(const SnackBar(
+        content: Text('End time must be after start time.'),
+      ));
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await ThemingApp.of(context).addTask(
+        title: _title.text.trim(),
+        description: _note.text.trim(),
+        startData: start?.format(context) ?? '',
+        endData: end?.format(context) ?? '',
+        date: _dateLabel,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      messenger.showSnackBar(const SnackBar(
+        content: Text('Could not save the task. Try again.'),
+      ));
+      return;
+    }
+    if (mounted) Navigator.of(context).pop(_date);
+  }
 
-//time
-            Row(
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: !_saving,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('Add Task')),
+          body: Form(
+            key: _form,
+            child: ListView(
+              padding: const EdgeInsets.all(22),
               children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0),
-                        child: Text('Start Time',style: TextStyle(
-                            color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                            fontSize: 20
-                        ),),
-                      ),
-                      TextField(
-                        onTap: (){
-                          setState(() {});
-                          showTimePicker(context: context,
-                              initialTime: TimeOfDay.now()).then((value) {
-                            if (!context.mounted || value == null) return;
-                            startTime.text = value.format(context);
-                          });},
-                        controller: startTime,
-                        decoration: InputDecoration(
-                            suffixIcon: const Icon(Icons.watch_later_outlined,
-                              color: Colors.grey,),
-                            hintText: 'Enter Date Here',
-                            focusedBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(
-                                width: 1,
-                                color: Colors.grey,
-                              ),
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(
-                                width: 1,
-                                color: Colors.grey,
-                              ),
-                              borderRadius: BorderRadius.circular(15),
-                            )
-                        ),
-                      ),
-
-
-                    ],
-                  ),
+                TextFormField(
+                  controller: _title,
+                  decoration: const InputDecoration(labelText: 'Title'),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Enter a task title'
+                      : null,
                 ),
-              const  SizedBox(width: 15,),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0),
-                        child: Text('End Time',style: TextStyle(
-                            color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                            fontSize: 20
-                        ),),
-                      ),
-                      TextField(
-                        onTap: (){
-                          setState(() {});
-                          showTimePicker(context: context,
-                              initialTime: TimeOfDay.now()).then((value) {
-                            if (!context.mounted || value == null) return;
-                            endTime.text = value.format(context);});},
-                        controller: endTime,
-                        decoration: InputDecoration(
-                            suffixIcon: const Icon(Icons.watch_later_outlined, color: Colors.grey,),
-                            hintText: 'Enter Date Here',
-                            focusedBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(
-                                width: 1,
-                                color: Colors.grey,
-                              ),
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(
-                                width: 1,
-                                color: Colors.grey,
-                              ),
-                              borderRadius: BorderRadius.circular(15),
-                            )
-                        ),
-                      ),
-
-
-                    ],
-                  ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _note,
+                  decoration: const InputDecoration(labelText: 'Note'),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: const Icon(Icons.calendar_month_outlined),
+                  title: const Text('Date'),
+                  subtitle: Text(_dateLabel),
+                  onTap: _saving ? null : _pickDate,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.schedule),
+                  title: const Text('Start time'),
+                  subtitle: Text(_startTime?.format(context) ?? 'Optional'),
+                  onTap: _saving ? null : () => _pickTime(start: true),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.schedule),
+                  title: const Text('End time'),
+                  subtitle: Text(_endTime?.format(context) ?? 'Optional'),
+                  onTap: _saving ? null : () => _pickTime(start: false),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: _saving ? null : _save,
+                  child: Text(_saving ? 'Saving…' : 'Create Task'),
                 ),
               ],
             ),
-
-//Reminder
-           SingleChildScrollView(
-             child: Column(
-               mainAxisAlignment: MainAxisAlignment.start,
-               crossAxisAlignment: CrossAxisAlignment.stretch,
-               children: [
-                 Padding(
-                   padding: const EdgeInsets.symmetric(vertical: 12.0),
-                   child: Text('Reminder',style: TextStyle(
-                       color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                       fontSize: 20
-                   ),),
-                 ),
- //ReminderText
-                 TextField(
-                   decoration: InputDecoration(
-                       suffixIcon:
-                       SizedBox(
-                         height: MediaQuery.of(context).size.height*0.06,
-                         child: DropdownButton<String>(
-                           value: dropdownValue,
-                           icon: Icon(Icons.keyboard_arrow_down_outlined,
-                             size: 33,
-                             color: myBlue,),
-                           style:  TextStyle(color: myBlue),
-                           onChanged: (String? value) {
-                             // This is called when the user selects an item.
-                             setState(() {
-                               dropdownValue = value!;
-                             });
-                           },
-                           items:const [
-                             DropdownMenuItem(value: '5',child: Text('5',style: TextStyle(fontSize: 23),)),
-                             DropdownMenuItem(value: '10', child: Text('10',style: TextStyle(fontSize: 23),)),
-                             DropdownMenuItem(value: '15', child: Text('15',style: TextStyle(fontSize: 23),)),
-                             DropdownMenuItem(value: '20', child: Text('20',style: TextStyle(fontSize: 23),)),
-                           ],),
-                       ),
-                       hintText: 'Time before the task',
-                       focusedBorder: OutlineInputBorder(
-                         borderSide: const BorderSide(
-                           width: 1,
-                           color: Colors.grey,
-                         ),
-                         borderRadius: BorderRadius.circular(15),
-                       ),
-                       enabledBorder: OutlineInputBorder(
-                         borderSide: const BorderSide(
-                           width: 1,
-                           color: Colors.grey,
-                         ),
-                         borderRadius: BorderRadius.circular(15),
-                       )
-
-                   ),
-                 ),
-//Repeated
-                 Padding(
-                   padding: const EdgeInsets.symmetric(vertical: 12.0),
-                   child: Text('Repeat',style: TextStyle(
-                       color: ThemingApp.of(context).isMode? Colors.black : Colors.white,
-                       fontSize: 20
-                   ),),
-                 ),
-
-                 TextField(
-                   decoration: InputDecoration(
-                       suffixIcon:
-                       SizedBox(
-                         height: MediaQuery.of(context).size.height*0.06,
-                         child: DropdownButton<String>(
-                           value: repeatedValue,
-                           icon: Icon(Icons.keyboard_arrow_down_outlined,
-                             size: 33,
-                             color: myBlue,),
-                           style:  TextStyle(color: myBlue),
-                           onChanged: (String? value) {
-                             // This is called when the user selects an item.
-                             setState(() {
-                               repeatedValue = value!;
-                             });
-                           },
-                           items:const [
-                             DropdownMenuItem(value: '0',child: Text('0',style: TextStyle(fontSize: 23),)),
-                             DropdownMenuItem(value: '1', child: Text('1',style: TextStyle(fontSize: 23),)),
-                             DropdownMenuItem(value: '2', child: Text('2',style: TextStyle(fontSize: 23),)),
-                             DropdownMenuItem(value: '3', child: Text('3',style: TextStyle(fontSize: 23),)),
-                           ],),
-                       ),
-                       hintText: 'Repeated Times',
-                       focusedBorder: OutlineInputBorder(
-                         borderSide: const BorderSide(
-                           width: 1,
-                           color: Colors.grey,
-                         ),
-                         borderRadius: BorderRadius.circular(15),
-                       ),
-                       enabledBorder: OutlineInputBorder(
-                         borderSide: const BorderSide(
-                           width: 1,
-                           color: Colors.grey,
-                         ),
-                         borderRadius: BorderRadius.circular(15),
-                       )
-
-                   ),
-                 ),
-//Color
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                     children: [
-                        Column(
-
-                            children: [
-
-              Text('Colors',style: TextStyle(
-
-                    color:  ThemingApp.of(context).isMode? Colors.black : Colors.white,
-
-                    fontSize: 30,)
-
-                  ,),
-
-              Row(
-
-                  children: [
-
-                    Container(
-
-                    margin:const  EdgeInsets.all(3),
-
-                      width: MediaQuery.of(context).size.width*0.08,
-
-                      height: MediaQuery.of(context).size.height*0.08,
-
-                      decoration: const BoxDecoration(
-
-                        shape: BoxShape.circle,
-
-                        color: Colors.purple
-
-                      ),
-
-                    ),
-
-                    Container(
-
-                      margin:const  EdgeInsets.all(3),
-
-                      width: MediaQuery.of(context).size.width*0.08,
-
-                      height: MediaQuery.of(context).size.height*0.08,
-
-                      decoration: const BoxDecoration(
-
-                        shape: BoxShape.circle,
-
-                        color: Colors.pink
-
-                      ),
-
-                    ),
-
-                    Container(
-
-                      margin:const  EdgeInsets.all(3),
-
-                      width: MediaQuery.of(context).size.width*0.08,
-
-                      height: MediaQuery.of(context).size.height*0.08,
-
-                      decoration: const BoxDecoration(
-
-                        shape: BoxShape.circle,
-
-                        color: Colors.brown
-
-                      ),
-
-                    ),
-
-                  ],
-
-              )
-
-          ],
-
-      ),
-                       MaterialButton(onPressed: (){
-                         setState(() {});
-                         Navigator.push(context, MaterialPageRoute(builder: (context)=> const HomeScreen()));
-                         ThemingApp.of(context).addTask(title: title.text,
-                             description: note.text,
-                             endData: endTime.text,
-                             startData: startTime.text,
-                             date : date.text);
-                         debugPrint(ThemingApp.of(context).tasksData.toString());
-                       },
-                         color: myBlue,
-                         elevation: 8,
-                         shape: RoundedRectangleBorder(
-                             borderRadius: BorderRadius.circular(12)),
-                         minWidth:MediaQuery.of(context).size.width*.35,
-                         height: MediaQuery.of(context).size.height*0.06,
-                         child: const Text('Create Task',
-                           style: TextStyle(color: Colors.white,
-                               fontSize: 20),),)
-    ],
-  ),
-
-               ],
-             ),
-           )
-
-            ],
           ),
         ),
-      ),
-    );
-  }
+      );
 }

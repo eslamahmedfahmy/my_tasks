@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:hive_flutter/adapters.dart';
 import 'package:my_tasks/Screens/home_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-void main()async {
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   await Hive.openBox('Tasks');
@@ -21,80 +21,51 @@ class ThemingApp extends StatefulWidget {
 class ThemingAppState extends State<ThemingApp> {
   bool isMode = true;
 
-
-  void changeMode(){
-    setState(() {});
-    isMode = !isMode;
-  }
+  void changeMode() => setState(() => isMode = !isMode);
 
   final tasksRef = Hive.box('Tasks');
-  List<Map<String,dynamic>> tasksData= [];
 
-  void addTask
-      ({required title,
-    required description ,
-    required startData ,
-    required endData ,
-    required date}) async {
+  Future<void> addTask({
+    required String title,
+    required String description,
+    required String startData,
+    required String endData,
+    required String date,
+  }) async {
     await tasksRef.add({
-      'title' : title,
-      'description' : description,
-      'startDate' : startData,
-      'endDate' : endData,
-      'date' : date
+      'title': title,
+      'description': description,
+      'startDate': startData,
+      'endDate': endData,
+      'date': date,
     });
-    debugPrint('task added');
   }
 
-  List<Map<String,dynamic>> getTask({required String date}) {
-    List<Map<String,dynamic>> list=[];
-    final keys = tasksRef.keys;
-    for (final key in keys) {
+  List<Map<String, dynamic>> getTask({required String date}) {
+    final tasks = <Map<String, dynamic>>[];
+    for (final key in tasksRef.keys) {
       final task = tasksRef.get(key);
-      if (task['date'] == date) {
-        final mapTask = {
+      if (task is Map && task['date'] == date) {
+        tasks.add({
           'key': key,
           'title': task['title'],
           'startDate': task['startDate'],
           'endDate': task['endDate'],
           'description': task['description'],
-        };
-        list.add(mapTask);
-        debugPrint("${list[0]}");
+        });
       }
     }
-    tasksData = list;
-    return list;
+    return tasks;
   }
-
-  //  getTasks ({ required myData}) {
-  //   setState(() {
-  //     tasksData = tasksRef.keys.map((e) {
-  //       final currentTask = tasksRef.get(e);
-  //       return{
-  //         'key': e,
-  //         'title' : currentTask['title'],
-  //         'description' : currentTask['description'],
-  //         'startDate' : currentTask['startData'],
-  //         'endDate' : currentTask['endData'],
-  //         'data' : currentTask['data']
-  //       };
-  //     }).toList();
-  //     debugPrint(tasksData.length.toString());
-  //     debugPrint(tasksData.toString());
-  //   });
-  // }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
-      themeMode: isMode? ThemeMode.light : ThemeMode.dark ,
+      themeMode: isMode ? ThemeMode.light : ThemeMode.dark,
       debugShowCheckedModeBanner: false,
-      home:const HomeScreen(),
+      home: const HomeScreen(),
     );
   }
-
 }
-
